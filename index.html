@@ -1,4 +1,4 @@
-<!doctype html><html lang="sr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISOLER</title><style>body{background:#101b22;color:#eef6fa;font:18px system-ui;margin:20px;max-width:650px}h1{color:#61d9c0}section{background:#202d38;padding:18px;border-radius:16px;margin:16px 0}label{display:block;margin:12px 0}input,select,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;border-radius:9px;border:1px solid #71838e;background:#14212b;color:white}button{background:#61d9c0;color:#10252a;font-weight:bold;margin-top:12px}img{width:100%;border-radius:10px}output{white-space:pre-line;display:block;color:#61d9c0}small{color:#bacbd4}</style><h1>ISOLER V2.0</h1><p>Industrijska izolacija i limarija</p><section><label>Fotografiši predmet<input id="cam" type="file" accept="image/*" capture="environment"></label><label>Dodaj iz galerije<input id="gallery" type="file" accept="image/*"></label><img id="photo" hidden alt="Odabrana fotografija"><small>Izaberi oblik ručno. AI prepoznavanje još nije povezano.</small></section><section><label>Pretraži biblioteku oblika<input id="search" type="search" placeholder="Kapa, Bogen, 45°, prelaz..."></label><div id="matches"></div><label>Oblik<select id="shape"><option value="pipe">Cev</option><option value="cone">Koncentrična redukcija</option><option value="head">Klöpper kapa 34</option><option value="elbow">Koleno</option><option value="oval">Elipsa / oval</option><option value="flange">Flanšna / prsten</option><option value="cut45">Rez 45° / kosi rez</option><option value="box">Pravougaona komora</option></select></label><form id="form"><div id="fields"></div><button>IZRAČUNAJ</button></form><output id="result" aria-live="polite"></output><div id="pattern"></div></section><script>
+<!doctype html><html lang="sr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISOLER</title><style>body{background:#101b22;color:#eef6fa;font:18px system-ui;margin:20px;max-width:650px}h1{color:#61d9c0}section{background:#202d38;padding:18px;border-radius:16px;margin:16px 0}label{display:block;margin:12px 0}input,select,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;border-radius:9px;border:1px solid #71838e;background:#14212b;color:white}button{background:#61d9c0;color:#10252a;font-weight:bold;margin-top:12px}img{width:100%;border-radius:10px}output{white-space:pre-line;display:block;color:#61d9c0}small{color:#bacbd4}</style><h1>ISOLER V2.1</h1><p>Industrijska izolacija i limarija</p><section><label>Fotografiši predmet<input id="cam" type="file" accept="image/*" capture="environment"></label><label>Dodaj iz galerije<input id="gallery" type="file" accept="image/*"></label><img id="photo" hidden alt="Odabrana fotografija"><small>Izaberi oblik ručno. AI prepoznavanje još nije povezano.</small></section><section><label>Pretraži biblioteku oblika<input id="search" type="search" placeholder="Kapa, Bogen, 45°, prelaz..."></label><div id="matches"></div><label>Oblik<select id="shape"><option value="pipe">Cev</option><option value="cone">Koncentrična redukcija</option><option value="head">Klöpper kapa 34</option><option value="elbow">Koleno</option><option value="oval">Elipsa / oval</option><option value="flange">Flanšna / prsten</option><option value="cut45">Rez 45° / kosi rez</option><option value="box">Pravougaona komora</option></select></label><form id="form"><div id="fields"></div><button>IZRAČUNAJ</button></form><output id="result" aria-live="polite"></output><div id="pattern"></div></section><script>
 const $=id=>document.getElementById(id);
 const defs={oval:[["A","Veća završna osa"],["B","Manja završna osa"],["L","Dužina ovalne cevi od kraja do kraja (opciono)",0],["PA","Preklop",30]],flange:[["D","Spoljašnji prečnik prstena"],["d","Unutrašnji prečnik prstena"]],cut45:[["D","Prečnik gole cevi"],["T","Debljina izolacije",0],["U","Ugao reza od ravnog preseka",45],["L","Najkraća dužina",0],["PA","Preklop",30]],pipe:[['D','Prečnik gole cevi'],['T','Debljina izolacije',0],['A','Dodatak za spoj',0]],cone:[['D','Veći završni prečnik'],['d','Manji završni prečnik'],['H','Aksijalna visina']],head:[['D','Prečnik posude'],['T','Debljina izolacije',0]],elbow:[['D','Prečnik gole cevi'],['T','Debljina izolacije',0],['R','Izmereni radijus kolena'],['U','Ugao kolena (stepeni)',90]],box:[['A','Širina'],['B','Visina'],['T','Debljina izolacije',0],['L','Dužina']]};
 function render(){ $('fields').replaceChildren(); for(const [id,name,val] of defs[$('shape').value]){let l=document.createElement('label');l.textContent=name+(id==='U'?'':' (mm)');let i=document.createElement('input');i.id=id;i.type='number';i.step='any';i.min=val===0||id==='PA'?'0':'0.001';i.required=!($('shape').value==='oval'&&id==='L');i.inputMode='decimal';if(val!==undefined)i.value=val;l.append(i);$('fields').append(l)}$('result').textContent='';$('pattern').replaceChildren();if($('shape').value==='elbow'){ $('R').parentElement.insertAdjacentHTML('beforebegin','<label>Koji radijus meriš?<select id="radiusType"><option value="inner">Unutrašnji</option><option value="middle">Srednji</option><option value="outer">Spoljašnji</option></select></label><label>Radijus meren na<select id="radiusSurface"><option value="bare">Goloj cevi</option><option value="finished">Izolovanoj cevi / završnom limu</option></select></label>'); $('fields').insertAdjacentHTML('beforeend','<label>Izrada<select id="mode"><option value="one">Malo – riba</option><option value="two">Veliko – dve polovine</option></select></label><label>Ukupan broj komada po luku<input id="N" type="number" min="2" max="40" step="1" value="5" required></label><label>Podele po šablonu<input id="K" type="number" min="4" max="48" step="4" value="12" required></label><label>Polovina velikog kolena<select id="half"><option value="upper">Gornja – preklapa donju</option><option value="lower">Donja – bez dodatka</option></select></label><label>Preklop A (mm)<input id="PA" type="number" min="0" max="200" value="30" required></label><label>Preklop B (mm)<input id="PB" type="number" min="0" max="200" value="0" required></label><label>Segment<select id="part"><option value="middle">Srednji</option><option value="end">Krajnji</option></select></label><label>Orijentacija<select id="mirror"><option value="0">Normalna</option><option value="1">Ogledalska</option></select></label>');const sync=()=>{let two=$('mode').value==='two',upper=$('half').value==='upper';$('half').parentElement.hidden=!two;$('PA').value=two?(upper?50:0):30;$('PB').value=two&&upper?50:0};$('mode').onchange=sync;$('half').onchange=sync;sync();}}
@@ -73,4 +73,94 @@ let calc=$('shape').closest('section');calc.hidden=true;fieldPanel.hidden=true;o
 const extraDefs={'Jajasti oval':['Izmereni obim','Dužina','Preklop'],'Leptir koleno':['Završni prečnik','Ugao']};
 const extraShapes={'Tetraedar':4,'Oktaedar':8,'Ikosaedar':20,'Dodekaedar':12};
 original.forEach((b,i)=>{let name=items[i][1];if(!(name in extraShapes)&&name!=='Jajasti oval')return;b.onclick=()=>{calc.hidden=true;fieldPanel.hidden=true;prep.replaceChildren();let oval=name==='Jajasti oval';prep.innerHTML='<h3>'+name+'</h3>'+ (oval?'<p>Za ravnu ovalnu cev izmeri stvarni obim metrom, bez pretpostavke da je elipsa.</p><label>Obim (mm)<input type="number" min="1"></label><label>Dužina (mm)<input type="number" min="1"></label><label>Preklop (mm)<input type="number" min="0" value="30"></label>':'<label>Ivica (mm)<input type="number" min="1"></label>')+'<button>Izračunaj</button><output></output>';prep.querySelector('button').onclick=()=>{let v=Array.from(prep.querySelectorAll('input')).map(x=>x.value===''?NaN:Number(x.value));let o=prep.querySelector('output');if(v.some((x,j)=>!Number.isFinite(x)||x<0||(j<2&&x===0))){o.textContent='Proveri mere';return}if(oval){o.textContent='Pravougaoni lim: '+(v[0]+v[2]).toFixed(1)+' × '+v[1]+' mm';return}let n=extraShapes[name],area=n===12?Math.sqrt(5*(5+2*Math.sqrt(5)))*v[0]**2/4:Math.sqrt(3)*v[0]**2/4;o.textContent=n+' jednakih '+(n===12?'petouglova':'trouglova')+'; ivica '+v[0]+' mm; ukupna površina '+(n*area/1e6).toFixed(4)+' m², bez preklopa.'};prep.scrollIntoView()};b.querySelector('small').textContent='Proračun mera'});
+{
+const pi=Math.PI,fmt=x=>x.toFixed(2).replace('.',','),seq=n=>Array.from({length:n+1},(_,i)=>i)
+catalog.querySelector('p').textContent='Izaberi grupu i oblik. Unosi završne mere preko izolacije u mm. Dodaci za spojeve i savijanje računaju se samo gde su navedeni.'
+back.addEventListener('click',()=>calc.hidden=fieldPanel.hidden=true)
+original.forEach((b,i)=>{
+let [id,name,p,fields]=items[i]
+if(id||[48,49,50,51,36].includes(p))return
+let labels=fields.split('|'),note='Bez dodataka za obradu.'
+if(p===52)labels=['Završni prečnik','Dubina zareza','Preklop']
+if([53,55,73,75,77].includes(p)){
+labels=['Glavni Ø',...([55,73].includes(p)?[]:['Ø odvojka']),...([73,77].includes(p)?['Ugao između osa (° do 90)']:[]),'Od preseka osa do ravnog kraja odvojka','Preklop']
+note='Ose se seku. Računa se sedlo odvojka. Za terenski spoj uporedi sa stvarnim profilom.'
+}
+if([83,86,88].includes(p))labels.push('Broj segmenata')
+if(p===99){labels=['Završni Ø','Unutrašnji radijus','Ugao kolena (°)','Broj jednakih sektora'];note='Kontrola lukova po sektoru. Za krojenje prenesi stvarne mere iz modula Segment – terensko merenje.'}
+if(p===94)note='Nagib 35° prema ravni baze.'
+if(p===97)note='Centri su poravnati. Krug je približen sa 24 tetive.'
+b.querySelector('small').textContent=p===99?'Kontrola lukova':'Izračunaj mere'
+b.onclick=()=>{
+calc.hidden=fieldPanel.hidden=true
+prep.innerHTML='<h3>'+name+'</h3><p>'+note+'</p><form>'+labels.map(l=>'<label>'+l+'<input required type="text" inputmode="decimal" value="'+(l.startsWith('Broj')?'12':l==='Preklop'?'30':'')+'"></label>').join('')+'<button>Izračunaj</button></form><div aria-live="polite"></div><a style="color:#61d9c0" href="https://www.exlagger.org/Drafting4Insulators.pdf#page='+p+'">Siebert · str. '+p+'</a>'
+prep.scrollIntoView()
+let form=prep.querySelector('form'),out=form.nextElementSibling
+form.oninput=()=>out.replaceChildren()
+form.onsubmit=e=>{
+e.preventDefault()
+let html='',line=t=>html+='<p>'+t+'</p>',check=(ok,msg)=>{if(!ok)throw Error(msg)}
+try{
+let v=Array.from(form.querySelectorAll('input'),(el,j)=>{
+let s=el.value.trim().replace(',','.'),x=Number(s)
+check(/^\d*\.?\d+$/.test(s)&&x<=1000000&&(x>0||['Preklop','Pomeraj','Unutrašnji radijus'].includes(labels[j])),'Proveri polje „'+labels[j]+'“.')
+if(labels[j].startsWith('Broj'))check(Number.isInteger(x)&&x>=(p===99?1:3)&&x<=360,'Proveri broj delova (ceo broj do 360).')
+return x})
+let [a,d,h,o]=v,r=a/2,C=pi*a
+function table(head,rows){
+html+='<div style="overflow:auto"><table style="width:100%;text-align:right"><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function plot(rows,mirror=false){
+let min=mirror?-Math.max(...rows.map(q=>q[1])):0,max=Math.max(...rows.map(q=>q[1])),X=x=>10+300*x/rows.at(-1)[0],Y=y=>155-140*(y-min)/(max-min||1)
+let pts=rows.concat(rows.slice().reverse().map(([x,y])=>[x,mirror?-y:0]))
+html+='<svg viewBox="0 0 320 170" width="100%"><polygon fill="#61d9c022" stroke="#61d9c0" points="'+pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')+'"/><path stroke="#ffca64" d="M10 '+Y(0)+'H310"/></svg><small>Skica bez razmere · žuta je osnovna linija.</small>'
+}
+if(p===46||p===47){
+line(p===46?'Dno '+a+' × '+d+' i po dve strane '+a+' × '+h+' i '+d+' × '+h+'. Razvij krst u okviru '+(a+2*h)+' × '+(d+2*h)+' mm.':'Omotač '+4*a+' × '+d+' mm. Obeleži pregibe na '+[a,2*a,3*a].join(' / ')+' mm. Dva čela '+a+' × '+a+'.')
+line('Površina '+((p===46?a*d+2*h*(a+d):4*a*d+2*a*a)/1e6).toFixed(5)+' m²')
+}else if(p===52){
+line('Širina '+fmt(C+h)+' mm. Povuci paralelu na '+d+' mm od ivice. Podeli samo obim na 24 jezička po '+fmt(C/24)+' mm. Zaseci do paralele i savij svaki drugi za 90°. Posle postavljanja prstena savij preostale.')
+table(['Podela','Od početka'],seq(24).map(i=>[i,C*i/24]))
+}else if(p>=53&&p<=77){
+let R=r,t=[55,73].includes(p)?r:d/2,u=[73,77].includes(p)?v.at(-3):90,L=v.at(-2),P=v.at(-1)
+check(t<=R&&u<=90,'Odvojak mora stati na glavnu cev. Ugao je do 90°.')
+let A=u*pi/180,w=2*pi*t
+check(L>(R+t*Math.cos(A))/Math.sin(A),'Produži odvojak. Ravan kraj ulazi u glavnu cev.')
+let rows=seq(24).map(i=>{let z=i*pi/12;return [w*i/24,L-(Math.sqrt(Math.max(0,R*R-(t*Math.sin(z))**2))+t*Math.cos(z)*Math.cos(A))/Math.sin(A)]})
+line('Širina sa preklopom '+fmt(w+P)+' mm. Kreni od kraće strane. Od ravnog kraja prenesi visine na 24 podeoka. Preklop dodaj desno i nastavi profil od početka.')
+plot(rows);table(['Po obimu','Visina'],rows)
+}else if(p===79||p===94){
+let H=p===94?r*Math.tan(35*pi/180):d,S=Math.hypot(H,r)
+line('Visina '+fmt(H)+' mm. Šestar otvori na '+fmt(S)+' mm. Nacrtaj sektor od '+fmt(360*r/S)+'°. Proveri luk '+fmt(C)+' mm.')
+}else if(p>=83&&p<=91){
+let n=v.at(-1),H=p<=84?r:v.at(-2),R=(r*r+H*H)/(2*H),angle=p<=84?pi:2*Math.atan2(H,r)
+check(H<=r,'Za ovu kapu visina je najviše pola prečnika.')
+if(p===88)line('Omotač '+fmt(C)+' × '+d+' mm za ravni deo. Slede mere za jednu kapu.')
+let rows=seq(24).map(i=>[R*angle*i/24,pi*R*Math.sin(angle*i/24)/n])
+line('Približan kroj za '+n+' latica. Od vrha povuci osu dužine '+fmt(R*angle)+' mm. Na svakoj oznaci prenesi pola širine levo i desno. Dvostruka krivina zahteva probu i oblikovanje.')
+plot(rows,true);table(['Po osi','Na svaku stranu'],rows)
+}else if(p===92||p===93){
+check(d<a,'Drugi prečnik mora biti manji.')
+let delta=r-d/2,E=p===93?delta:o,k=r/delta,S=i=>k*Math.hypot(h,E-delta*Math.cos(i*pi/12),delta*Math.sin(i*pi/12)),ch=a*Math.sin(pi/24)
+line('Pomeraj '+fmt(E)+' mm. Od zajedničkog vrha povuci prvi zrak ka strani pomeraja. Za sledeću spoljnu tačku ukrsti luk iz vrha i luk od '+fmt(ch)+' mm iz prethodne tačke. Na istom zraku označi unutrašnju tačku. Spoji glatko. Aproksimacija sa 24 tetive.')
+table(['Zrak','Spolja','Iznutra','Izvodnica'],seq(24).map(i=>[i,S(i),S(i)*d/a,S(i)/k]))
+}else if(p===95){
+let l=Math.hypot(h,(a-d)/2)
+line('Četiri jednaka trapeza. Nacrtaj bazu '+a+' mm. Na '+fmt(l)+' mm povuci paralelu i centriraj '+d+' mm. Kontrola kraka '+fmt(Math.hypot(l,(a-d)/2))+' mm.')
+}else if(p===97){
+let t=d/2,L=i=>Math.hypot(h,r-t*Math.cos(i*pi/12),r-t*Math.sin(i*pi/12))
+line('Četiri ista dela. Nacrtaj bazu '+a+' mm. Iz oba kraja ukrsti lukove '+fmt(L(0))+' mm za sredinu luka. Od nje idi po tri tetive od '+fmt(d*Math.sin(pi/24))+' mm na obe strane. Drugi luk meri iz bližeg ugla baze. Krajnja izvodnica je spoj.')
+table(['Korak','Iz ugla baze'],seq(3).map(i=>[i,L(i)]))
+}else if(p===99){
+check(h<=180,'Ugao mora biti do 180°.')
+line('Ugao sektora '+fmt(h/o)+'°. Dužine lukova po sektoru u mm, od grla do leđa.')
+table(['Ugao po preseku °','Luk'],seq(12).map(i=>[15*i,(d+r*(1-Math.cos(i*pi/12)))*h*pi/180/o]))
+}
+out.innerHTML='<h3>Mere u mm</h3>'+html+'<p>Proveri probni komad pre sečenja.</p>'
+}catch(err){out.textContent=err.message}
+out.scrollIntoView()
+}
+}
+})
+}
 </script><small>Prototip: proveri mere i dodatke pre sečenja. Fotografije ostaju na uređaju.</small></html>
